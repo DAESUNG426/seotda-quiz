@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>섯다 패·족보 퀴즈</title>
+<style>
+:root{--bg:#f4eee0;--card:#fff;--tx:#222;--sub:#777;--bd:#d9ceb6;--ac:#c8322b;--ok:#2e8b57;--no:#c8322b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1916;--card:#2a2723;--tx:#f1ece2;--sub:#a79f90;--bd:#4a443a;--ok:#4cc38a;--no:#ff6b61}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:16px}
+h1{font-size:21px;margin:6px 0 14px;text-align:center}
+.bar{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;text-align:center}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:14px 4px;font-size:16px;font-weight:600;cursor:pointer}
+button:active{transform:scale(.97)}
+button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.no{background:var(--no);color:#fff;border-color:var(--no)}
+button.main{width:100%;background:var(--ac);color:#fff;border-color:var(--ac);margin-top:12px}
+button.ghost{width:100%;margin-top:10px}
+.menu button{width:100%;margin-bottom:10px;text-align:left;padding:16px}
+.menu small{display:block;font-weight:400;color:var(--sub);margin-top:3px;font-size:13px}
+.grid{display:grid;gap:8px;margin-top:14px}
+.hide{display:none}
+#msg{min-height:44px;margin-top:10px;font-weight:600;line-height:1.5}
+.vs{display:flex;align-items:center;justify-content:center;gap:6px}
+.vs>div{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:140px}
+.vs p{width:100%;margin:2px 0 0;font-size:13px;color:var(--sub)}
+.cd{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd);text-align:left}
+.row b{display:block}.row span{font-size:12px;color:var(--sub)}
+.big{font-size:44px;font-weight:800;margin:6px 0}
+.wl{text-align:left;font-size:14px;line-height:1.7;margin-top:10px}
+.cb{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.chip{font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:99px;background:#2e7d6b}
+.chip.광{background:#b8860b}.chip.띠{background:#c8322b}
+.sec{text-align:left;margin-top:16px}.sec h2{font-size:17px;margin:0 0 6px;padding-bottom:5px;border-bottom:2px solid var(--ac)}
+.sec p{font-size:14px;line-height:1.65;margin:6px 0}
+.hr{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);text-align:left;align-items:center}
+.hr .cs{display:flex;gap:4px;flex:none}.hr h3{margin:0 0 3px;font-size:16px}.hr p{margin:0;font-size:13px;line-height:1.6;color:var(--sub)}
+.rk{display:inline-block;background:var(--ac);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.tip{background:rgba(242,194,0,.16);border-left:4px solid #f2c200;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.6;margin:8px 0;text-align:left}
+</style></head><body><main>
+<h1>🎴 섯다 패·족보 퀴즈</h1>
+<div id="home" class="menu">
+<button onclick="go(1)">① 패 맞추기<small>카드 한 장 보고 몇 월인지 맞추기</small></button>
+<button onclick="go(2)">② 족보 이름 맞추기<small>두 장 보고 족보 이름 고르기 (땡·광땡·암행어사 등)</small></button>
+<button onclick="go(3)">③ 승부 맞추기<small>두 사람의 패 중 누가 이기는지 맞추기</small></button>
+<button onclick="go(4)">④ 패 정체 맞추기<small>월 + 광/열끗/띠(홍단·청단·초단)까지 한 번에 맞추기</small></button>
+<button onclick="tbl()">📖 화투 도감 & 족보표<small>20장 전체 설명 · 벚꽃/흑싸리 구분 · 족보 순위</small></button>
+</div>
+<div id="game" class="hide">
+<div class="bar"><span id="prog"></span><span id="score"></span></div>
+<div class="card"><div id="pic"></div><div id="msg"></div></div>
+<div class="grid" id="grid"></div>
+<button class="main hide" id="next">다음 문제</button>
+<button class="ghost" onclick="home()">홈으로</button>
+</div>
+<div id="end" class="card hide"></div>
+<div id="tb" class="card hide"></div>
+</main>
+<script>
+const K="#111",R="#d8231c",Y="#f2c200",B="#2f5fc9",D=Math.PI/180;
+const N={1:"송학(소나무)",2:"매조(매화)",3:"벚꽃",4:"흑싸리",5:"난초(붓꽃)",6:"모란",7:"홍싸리",8:"공산(보름달)",9:"국화",10:"단풍"};
+const E=(x,y,rx,ry,f,r=0,sw=1.6)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${K}" stroke-width="${sw}" transform="rotate(${r} ${x} ${y})"/>`;
+const C=(x,y,r,f,sw)=>E(x,y,r,r,f,0,sw);
+const P=(d,f,sw=2)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const L=(a,b,c,d,w=1.5,col=K)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const U=(cs,f)=>cs.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}" stroke="${K}" stroke-width="5"/>`).join("")+cs.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join("");
+const pol=(cx,cy,n,d,r)=>Array.from({length:n},(_,i)=>[cx+d*Math.cos((i*360/n-90)*D),cy+d*Math.sin((i*360/n-90)*D),r]);
+function branch(x1,y1,x2,y2,n,col){const t=Math.atan2(y2-y1,x2-x1)/D;let s=L(x1,y1,x2,y2,2.4);for(let i=1;i<=n;i++){const f=i/(n+1),x=x1+(x2-x1)*f,y=y1+(y2-y1)*f;for(const a of[-55,55]){const q=(t+a)*D;s+=E(x+7*Math.cos(q),y+7*Math.sin(q),7.5,4,col,t+a)}}return s+E(x2+6*Math.cos(t*D),y2+6*Math.sin(t*D),7.5,4,col,t)}
+let hat="";for(let y=24;y<=88;y+=4.6){const w=27*Math.pow((y-14)/76,.85);hat+=L(50-w-1,y,50-w-9,y+5,1.6)+L(50+w+1,y,50+w+9,y+5,1.6)}
+let mp="";{const pts=[];for(let i=0;i<5;i++){const a=-90+72*i;pts.push([50+15*Math.cos((a-36)*D),56+15*Math.sin((a-36)*D)],[50+31*Math.cos((a-17)*D),56+31*Math.sin((a-17)*D)],[50+46*Math.cos(a*D),56+46*Math.sin(a*D)],[50+31*Math.cos((a+17)*D),56+31*Math.sin((a+17)*D)])}mp=P("M"+pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z",R,2.4);for(let i=0;i<5;i++){const a=(-90+72*i)*D;mp+=L(50,56,50+36*Math.cos(a),56+36*Math.sin(a),1.3,"#6b0e0a")}mp+=L(50,56,50,90,2,"#6b0e0a")}
+let pe="";for(let i=0;i<8;i++){const a=i*45;pe+=E(50+25*Math.cos(a*D),50+25*Math.sin(a*D),13,18,R,a-90+0)}for(let i=0;i<6;i++){const a=i*60+20;pe+=E(50+13*Math.cos(a*D),50+13*Math.sin(a*D),10,13,"#ee4d42",a-90)}pe+=C(50,50,7,"#b81812")+C(50,50,3.5,Y,1);
+let ck="";for(let i=0;i<14;i++){const a=i*360/14;ck+=E(50+33*Math.cos(a*D),50+33*Math.sin(a*D),7.5,13,i%2?Y:R,a-90,1.4)}for(let i=0;i<10;i++){const a=i*36+10;ck+=E(50+21*Math.cos(a*D),50+21*Math.sin(a*D),6.5,10,i%2?R:Y,a-90,1.4)}for(const[x,y]of[[50,50],[43,46],[57,46],[44,57],[56,57]])ck+=C(x,y,6,(x+y)%2?Y:R,1.3);
+let ch="";for(let i=0;i<12;i++){const a=(i*30+8)*D;ch+=L(48+6*Math.cos(a),58+6*Math.sin(a),48+11*Math.cos(a),58+11*Math.sin(a),1.1)}
+const S={
+1:P("M50 12C40 30 26 60 22 90Q50 98 78 90C74 60 60 30 50 12Z",K,1)+hat+E(50,11,3.5,7,Y,0,1.2),
+2:C(30,22,13,R,2)+`<path d="M22 24Q24 12 34 14M30 22q3-6 8 0" fill="none" stroke="${K}" stroke-width="1.6"/>`+U([[26,58,17],[48,47,21],[72,58,17],[36,77,13],[62,77,13],[18,72,10]],R)+E(48,64,15,10,Y,0,1.6)+L(48,64,48,42,1.2)+L(32,62,24,50,1.2)+L(64,62,72,50,1.2),
+3:P("M6 20Q30 14 48 38L26 42Z",K,1.5)+E(72,34,14,9,"#f6b8a8",-35,1.5)+E(82,16,10,6.5,R,-25)+E(94,12,5,4,R,0)+U(pol(48,58,5,19,16),R)+ch+C(48,58,3,"#8a0f0a",1)+`<circle cx="48" cy="58" r="14" fill="none" stroke="${K}" stroke-width="1" stroke-dasharray="1.5 3"/>`,
+4:branch(50,96,66,8,7,K)+branch(42,72,8,34,4,K)+branch(56,80,92,48,4,K),
+5:P("M30 56C44 50 62 52 72 62C70 80 54 92 46 95C36 82 28 68 30 56Z",B)+P("M42 52C28 40 18 34 4 30 8 46 22 58 40 66Z",B)+P("M58 52C72 40 82 34 96 30 92 46 78 58 60 66Z",B)+P("M36 8C28 26 34 44 46 54C50 38 46 20 36 8Z",B)+P("M62 6C70 26 64 42 54 54C50 36 56 20 62 6Z",B)+P("M40 54L36 70 48 64Z",Y,1.4)+P("M20 38L34 50 14 44Z",Y,1.2),
+6:pe,
+7:branch(4,50,80,92,6,K)+branch(48,70,34,8,5,R)+branch(72,82,94,26,4,R),
+8:P("M10 54Q14 76 26 82L74 82Q86 76 90 54Q70 68 50 68Q30 68 10 54Z",R)+P("M26 82Q50 94 74 82L74 88Q50 98 26 88Z",K,1)+C(50,34,28,"#fff",2.6),
+9:ck,
+10:mp};
+const cid=(m,k)=>(m-1)*2+k;
+const CARDS=[];for(let m=1;m<=10;m++)for(let k=0;k<2;k++){let t=k?"띠":"열끗";if(!k&&(m==1||m==3||m==8))t="광";if(k&&m==8)t="열끗";if(k&&m==9)t="피";CARDS.push({m,k,t})}
+const ANI={4:`<path d="M2 14Q16-2 36 6 28 8 26 12 36 14 24 19 18 13 2 19Z" fill="${Y}" stroke="${K}" stroke-width="1.2"/>`,7:`<ellipse cx="22" cy="11" rx="17" ry="7" fill="${Y}" stroke="${K}"/><circle cx="42" cy="10" r="5.5" fill="${Y}" stroke="${K}"/><path d="M12 5v12M19 4v13M26 4v13" stroke="#8a5a00"/>`,9:`<path d="M6 4h32l-4 14H10z" fill="${R}" stroke="${K}"/><path d="M10 14q4-3 8 0t8 0t8 0" stroke="${B}" fill="none" stroke-width="1.5"/>`};
+function card(c,w=70){let d="";if(c.t=="광")d=`<circle cx="17" cy="92" r="8" fill="${R}"/><text x="17" y="96" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">光</text>`;else if(c.t=="띠")d=`<rect x="12" y="9" width="46" height="11" rx="2" fill="${R}" stroke="${K}"/><path d="M20 12v5M30 12v5M40 12v5M50 12v5" stroke="#fff" stroke-width="1.3"/>`;else if(c.t=="열끗"&&ANI[c.m])d=`<g transform="translate(${c.m==9?14:12} 3)">${ANI[c.m]}</g>`;
+return`<svg class="cd" viewBox="0 0 70 108" width="${w}"><rect x="1.5" y="1.5" width="67" height="105" rx="6" fill="#fbf6e8" stroke="${K}" stroke-width="2"/><rect x="5" y="5" width="60" height="98" rx="3" fill="none" stroke="${R}" stroke-width="1.5"/><g transform="translate(7 26) scale(.56)">${S[c.m]}</g>${d}</svg>`}
+function ev(a,b){const[x,y]=a.m<=b.m?[a,b]:[b,a],ms=x.m+"·"+y.m,has=(m,t)=>(a.m==m&&a.t==t)||(b.m==m&&b.t==t);
+if(a.t=="광"&&b.t=="광"){const s={"3·8":[200,"3·8 광땡"],"1·8":[190,"1·8 광땡"],"1·3":[180,"1·3 광땡"]}[ms];return{n:s[1],s:s[0],ex:"광 두 장 · "+ms+" 광땡"}}
+if(has(4,"열끗")&&has(7,"열끗"))return{n:"암행어사",s:1,sp:"am",ex:"4월 열끗(새) + 7월 열끗(멧돼지) · 3·8광땡을 뺀 광땡을 잡음 (광땡이 없으면 한끗)"};
+if(has(7,"열끗")&&has(3,"광"))return{n:"땡잡이",s:0,sp:"tj",ex:"7월 열끗(멧돼지) + 3월 광 · 장땡을 뺀 땡을 잡음 (땡이 없으면 망통)"};
+if(ms=="4·9")return has(4,"열끗")&&has(9,"열끗")?{n:"멍텅구리구사",s:-1,re:1,ex:"4월 열끗 + 9월 열끗 → 재경기"}:{n:"파토",s:-1,re:1,ex:"4·9 (열끗 둘이 아님) → 재경기"};
+if(a.m==b.m)return{n:a.m==10?"장땡":a.m+"땡",s:100+a.m,ex:"같은 월 두 장 · "+(a.m==10?"땡 중 최강":"땡")};
+const T={"1·2":[90,"알리"],"1·4":[89,"독사"],"1·9":[88,"구삥"],"1·10":[87,"장삥"],"4·10":[86,"장사"],"4·6":[85,"세륙"]};if(T[ms])return{n:T[ms][1],s:T[ms][0],ex:ms+" 조합 · "+T[ms][1]};
+const k=(a.m+b.m)%10;return{n:k==0?"망통":k==9?"갑오(9끗)":k+"끗",s:k,ex:`${a.m}+${b.m}=${a.m+b.m} → ${k}끗`}}
+const val=(h,o)=>h.sp=="am"?(o.s==190||o.s==180?o.s+1:1):h.sp=="tj"?(o.s>100&&o.s<110?o.s+1:0):h.s;
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const POOL=["3·8 광땡","1·8 광땡","1·3 광땡","장땡","9땡","7땡","5땡","3땡","1땡","알리","독사","구삥","장삥","장사","세륙","갑오(9끗)","8끗","7끗","6끗","5끗","4끗","3끗","2끗","1끗","망통","암행어사","땡잡이","멍텅구리구사","파토"];
+const gp=n=>/광땡/.test(n)?0:/땡$/.test(n)?1:/끗|망통/.test(n)?3:2;
+function q1(c){return{h:card(c,150),o:Array.from({length:10},(_,i)=>i+1+"월"),a:c.m-1,ex:`${c.m}월 ${N[c.m]} · ${c.t}`,cols:5,t:"이 패는 몇 월?"}}
+function q2(){let a,b,h;do{[a,b]=sh(CARDS).slice(0,2);h=ev(a,b)}while(h.s>=0&&h.s<=9&&!h.sp&&Math.random()<.6);
+const ds=sh(POOL.filter(n=>n!=h.n)).sort((x,y)=>(gp(x)==gp(h.n)?0:1)-(gp(y)==gp(h.n)?0:1)).slice(0,3);
+const o=sh([h.n,...ds]);return{h:card(a,100)+" "+card(b,100),o,a:o.indexOf(h.n),ex:`<b>${h.n}</b> — ${h.ex}`,cols:2,t:"이 두 장의 족보는?"}}
+function q3(){let c,h1,h2;do{c=sh(CARDS);h1=ev(c[0],c[1]);h2=ev(c[2],c[3])}while(h1.re||h2.re||(h1.s<=9&&h2.s<=9&&!h1.sp&&!h2.sp&&Math.random()<.6));
+const v1=val(h1,h2),v2=val(h2,h1),a=v1>v2?0:v1<v2?1:2;
+return{h:`<div class="vs"><div>${card(c[0],62)}${card(c[1],62)}<p>왼쪽</p></div><b>VS</b><div>${card(c[2],62)}${card(c[3],62)}<p>오른쪽</p></div></div>`,o:["왼쪽 승","오른쪽 승","무승부"],a,cols:3,t:"누가 이길까요?",
+ex:`왼쪽 <b>${h1.n}</b> vs 오른쪽 <b>${h2.n}</b><br>`+(a==2?"같은 끗수라 무승부(재경기)":(a?"오른쪽":"왼쪽")+" 승")+(h1.sp||h2.sp?"<br><small>"+(h1.sp?h1.ex:h2.ex)+"</small>":"")}}
+let Q,qi,sc,wr,done;const $=id=>document.getElementById(id);
+const show=id=>["home","game","end","tb"].forEach(x=>$(x).classList.toggle("hide",x!=id));
+function home(){show("home")}
+function go(m){Q=m==1?sh(CARDS).slice(0,10).map(q1):Array.from({length:10},m==2?q2:q3);qi=0;sc=0;wr=[];show("game");draw()}
+function draw(){const q=Q[qi];done=false;$("pic").innerHTML=q.h;$("msg").textContent=q.t;$("prog").textContent=`${qi+1} / 10`;$("score").textContent=`점수 ${sc}`;$("next").classList.add("hide");
+const g=$("grid");g.innerHTML="";g.style.gridTemplateColumns=`repeat(${q.cols},1fr)`;q.o.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>pick(i,b);g.appendChild(b)})}
+function pick(i,b){if(done)return;done=true;const q=Q[qi],bs=$("grid").children;
+if(i==q.a){sc++;b.classList.add("ok");$("msg").innerHTML="⭕ 정답!<br>"+q.ex}else{wr.push(q.ex);b.classList.add("no");bs[q.a].classList.add("ok");$("msg").innerHTML="❌ 오답<br>"+q.ex}
+$("score").textContent=`점수 ${sc}`;$("next").textContent=qi==9?"결과 보기":"다음 문제";$("next").classList.remove("hide")}
+$("next").onclick=()=>{if(qi==9)fin();else{qi++;draw()}};
+function fin(){show("end");$("end").innerHTML=`<div>결과</div><div class="big">${sc} / 10</div><div>${sc==10?"완벽해요! 🎉":sc>=7?"거의 다 외웠네요 👍":"조금만 더 연습해요 💪"}</div>`+(wr.length?`<div class="wl"><b>틀린 문제</b><br>${wr.join("<hr>")}</div>`:"")+`<button class="main" onclick="home()">홈으로</button>`}
+function tbl(){show("tb");const c=cid,R=[["3·8 광땡","최강",[c(3,0),c(8,0)]],["1·8 광땡","",[c(1,0),c(8,0)]],["1·3 광땡","",[c(1,0),c(3,0)]],["암행어사","4열끗+7열끗 · 3·8 제외 광땡을 잡음",[c(4,0),c(7,0)]],["장땡","10땡",[c(10,0),c(10,1)]],["9땡 ~ 1땡","같은 월 두 장",[c(9,0),c(9,1)]],["땡잡이","7열끗+3광 · 장땡 제외 땡을 잡음",[c(7,0),c(3,0)]],["알리","1·2",[c(1,0),c(2,0)]],["독사","1·4",[c(1,0),c(4,1)]],["구삥","1·9",[c(1,0),c(9,1)]],["장삥","1·10",[c(1,0),c(10,0)]],["장사","4·10",[c(4,1),c(10,0)]],["세륙","4·6",[c(4,1),c(6,0)]],["끗","두 월의 합의 일의 자리 (9끗=갑오, 0=망통)",[c(5,0),c(6,1)]],["멍텅구리구사","4열끗+9열끗 · 재경기",[c(4,0),c(9,0)]],["파토","4·9 · 재경기",[c(4,1),c(9,1)]]];
+$("tb").innerHTML="<b>월별 그림</b><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0'>"+Array.from({length:10},(_,i)=>`<div style="font-size:12px">${card(CARDS[i*2+1],54)}<br>${i+1}월</div>`).join("")+"</div><b>족보 (강한 순)</b>"+R.map(r=>`<div class="row">${r[2].map(x=>card(CARDS[x],42)).join("")}<div><b>${r[0]}</b><span>${r[1]}</span></div></div>`).join("")+`<button class="main" onclick="home()">홈으로</button>`}
+/* ===== v2: 리얼 카드 + 도감 ===== */
+const PL={1:"소나무(송학)",2:"매화(매조)",3:"벚꽃(사쿠라)",4:"흑싸리",5:"난초(붓꽃)",6:"모란(목단)",7:"홍싸리",8:"공산(억새·보름달)",9:"국화",10:"단풍"};
+const AN={2:"꾀꼬리",4:"두견새",5:"다리",6:"나비",7:"멧돼지",8:"기러기",9:"술잔",10:"사슴"},GW={1:"학",3:"벚꽃 휘장",8:"보름달"},DAN={1:"홍단",2:"홍단",3:"홍단",4:"초단",5:"초단",6:"청단",7:"초단",9:"청단",10:"청단"};
+CARDS[cid(9,1)].t="띠";
+const pn=m=>PL[m].split("(")[0];
+const dt=c=>c.t=="광"?"광 — "+GW[c.m]:c.t=="열끗"?"열끗 — "+AN[c.m]:"띠 — "+DAN[c.m];
+const desc=c=>`${c.m}월 ${pn(c.m)} ${dt(c)}`;
+const BIRD=`<path d="M6 20C14 10 28 8 40 14C46 12 54 14 58 18C50 20 46 22 40 24C30 28 16 26 6 20Z" fill="#f0c020" stroke="${K}" stroke-width="1.3"/><path d="M22 14C24 4 36-1 46 3C40 7 38 11 36 15Z" fill="#f7dd5a" stroke="${K}" stroke-width="1.2"/><circle cx="12" cy="18" r="1.4" fill="${K}"/><path d="M6 20L0 19 6 16Z" fill="${R}" stroke="${K}"/>`;
+const AN2={2:BIRD,4:BIRD,
+5:`<path d="M2 28Q30-2 58 28" fill="none" stroke="${K}" stroke-width="8"/><path d="M2 28Q30-2 58 28" fill="none" stroke="#c07a34" stroke-width="5"/><path d="M13 15v9M22 9v14M32 7v15M42 9v14M51 15v9" stroke="${K}" stroke-width="1.2"/>`,
+6:E(19,11,11,7,"#f58a2b",-20)+E(41,11,11,7,"#f58a2b",20)+E(21,21,8,5,"#f2c200",20)+E(39,21,8,5,"#f2c200",-20)+E(30,16,2.4,10,K)+L(30,7,25,1,1.4)+L(30,7,35,1,1.4),
+7:`<g stroke="${K}" stroke-width="1.3" stroke-linejoin="round"><path d="M16 22v7h5v-7M24 23v6h5v-6M40 23v6h5v-6M47 21v8h5v-8" fill="#8a5a1a"/><path d="M10 17C10 7 26 2 42 6C52 8 58 14 54 21C44 26 24 26 14 23Z" fill="#e8b02a"/><path d="M12 15C6 11 2 14 2 18C3 22 8 24 14 22Z" fill="#e8b02a"/><path d="M13 9L17 3 20 10Z" fill="#c98f1a"/><path d="M56 12q5-3 3-9" fill="none"/></g><path d="M6 21l-2 5 5-3z" fill="#fff" stroke="${K}"/><circle cx="9" cy="15" r="1.4" fill="${K}"/><path d="M24 6q-3 9 0 18M32 5q-3 10 0 19M40 6q-2 9 0 17" fill="none" stroke="#7a4a00" stroke-width="1.7" stroke-linecap="round"/><path d="M18 5L22 1 26 4 30 0 34 4 38 1 42 5" fill="none" stroke="${K}" stroke-width="1.2"/>`,
+8:`<g fill="none" stroke="${K}" stroke-width="2.8" stroke-linecap="round"><path d="M2 8q6-8 12 0q6-8 12 0"/><path d="M30 18q6-8 12 0q6-8 12 0"/><path d="M12 27q5-6 10 0q5-6 10 0"/></g>`,
+9:`<path d="M8 8H52Q50 26 30 29Q10 26 8 8Z" fill="${R}" stroke="${K}" stroke-width="1.4"/><ellipse cx="30" cy="8" rx="22" ry="5" fill="#ffd9d0" stroke="${K}" stroke-width="1.4"/><path d="M12 24q6-4 12 0t12 0t8-2" fill="none" stroke="${B}" stroke-width="2"/><text x="30" y="21" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">壽</text>`,
+10:`<g transform="translate(0 4)">`+L(20,22,18,30,2.6)+L(26,23,25,30,2.6)+L(36,23,37,30,2.6)+L(41,22,43,30,2.6)+P("M42 14L50 6 55 10 47 20Z","#c9812e",1.3)+E(30,16,15,7,"#c9812e")+E(55,7,5.5,3.6,"#c9812e",-25,1.3)+L(54,3,51,-3,1.5)+L(51,-3,47,-2,1.5)+L(54,3,57,-3,1.5)+"<circle cx='24' cy='14' r='1.3' fill='#fff'/><circle cx='31' cy='17' r='1.3' fill='#fff'/><circle cx='37' cy='14' r='1.3' fill='#fff'/></g>"};
+function card(c,w=70){const m=c.m,t=c.t,y=t=="띠"?19:t=="광"?12:9;let d="";
+if(t=="광")d=`<circle cx="35" cy="91" r="10" fill="${R}" stroke="${K}"/><text x="35" y="96" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">光</text>`;
+else if(t=="열끗")d=`<g transform="translate(5 71) scale(.9)">${AN2[m]}</g>`;
+else d=`<path d="M3 47Q19 40 35 47T67 47V61Q51 68 35 61T3 61Z" fill="${DAN[m]=="청단"?"#2d63c8":R}" stroke="${K}" stroke-width="1.6"/>`+(DAN[m]=="홍단"?`<text x="35" y="58" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">홍단</text>`:"");
+return`<svg class="cd" viewBox="0 0 70 108" width="${w}"><rect x="1.5" y="1.5" width="67" height="105" rx="6" fill="#fbf6e8" stroke="${K}" stroke-width="2"/><rect x="5" y="5" width="60" height="98" rx="3" fill="none" stroke="${R}" stroke-width="1.5"/><g transform="translate(8 ${y}) scale(.54)">${S[m]}</g>${d}</svg>`}
+const blk=(c,w)=>`<span class="cb">${card(c,w)}<span class="chip ${c.t}">${c.t}</span></span>`;
+const TP={광:"광은 1·3·8월에만 있어요. 두 장 모으면 광땡!",열끗:"열끗은 동물·사물 그림이 있는 패예요. 4월 새·7월 멧돼지·9월 술잔은 암행어사·땡잡이·구사에 쓰여요.",띠:"띠는 그림에 리본이 붙은 패예요. 홍단(1·2·3월), 초단(4·5·7월), 청단(6·9·10월)."};
+function q1(c){return{h:card(c,150),o:Array.from({length:10},(_,i)=>i+1+"월"),a:c.m-1,ex:`<b>${desc(c)}</b>`,cols:5,t:"이 패는 몇 월?"}}
+function q4(c){const sib=CARDS[cid(c.m,1-c.k)],ds=sh(CARDS.filter(x=>x!=c&&x!=sib)).slice(0,2),os=sh([c,sib,...ds]);return{h:card(c,150),o:os.map(desc),a:os.indexOf(c),ex:`<b>${desc(c)}</b><br><small>${TP[c.t]}</small>`,cols:1,t:"이 패의 정체는? (월 + 종류)"}}
+function q2(){let a,b,h;do{[a,b]=sh(CARDS).slice(0,2);h=ev(a,b)}while(h.s>=0&&h.s<=9&&!h.sp&&Math.random()<.6);
+const ds=sh(POOL.filter(n=>n!=h.n)).sort((x,y)=>(gp(x)==gp(h.n)?0:1)-(gp(y)==gp(h.n)?0:1)).slice(0,3),o=sh([h.n,...ds]);
+return{h:blk(a,100)+" "+blk(b,100),o,a:o.indexOf(h.n),ex:`<b>${h.n}</b> — ${h.ex}<br><small>${desc(a)} + ${desc(b)}</small>`,cols:2,t:"이 두 장의 족보는? (아래 표시는 패 종류)"}}
+function q3(){let c,h1,h2;do{c=sh(CARDS);h1=ev(c[0],c[1]);h2=ev(c[2],c[3])}while(h1.re||h2.re||(h1.s<=9&&h2.s<=9&&!h1.sp&&!h2.sp&&Math.random()<.6));
+const v1=val(h1,h2),v2=val(h2,h1),a=v1>v2?0:v1<v2?1:2;
+return{h:`<div class="vs"><div>${blk(c[0],60)}${blk(c[1],60)}<p>왼쪽</p></div><b>VS</b><div>${blk(c[2],60)}${blk(c[3],60)}<p>오른쪽</p></div></div>`,o:["왼쪽 승","오른쪽 승","무승부"],a,cols:3,t:"누가 이길까요?",
+ex:`왼쪽 <b>${h1.n}</b> vs 오른쪽 <b>${h2.n}</b><br>`+(a==2?"같은 끗수라 무승부(재경기)":(a?"오른쪽":"왼쪽")+" 승")+`<br><small>왼쪽: ${desc(c[0])} + ${desc(c[1])}<br>오른쪽: ${desc(c[2])} + ${desc(c[3])}`+(h1.sp||h2.sp?"<br>"+(h1.sp?h1.ex:h2.ex):"")+"</small>"}}
+function go(m){Q=m==1?sh(CARDS).slice(0,10).map(q1):m==4?sh(CARDS).slice(0,10).map(q4):Array.from({length:10},m==2?q2:q3);qi=0;sc=0;wr=[];show("game");draw()}
+const TM={1:"까만 삼각 모양 소나무, 가장자리에 솔잎 털",2:"붉은 매화 덩어리와 노란 꽃술",3:"분홍 꽃잎이 섞인 붉은 벚꽃 (흑싸리와 헷갈리지 마세요!)",4:"까만 열매가 줄줄이 달린 가지 (검은 싸리)",5:"파란 붓꽃(난초)",6:"겹겹이 붉은 모란",7:"붉은 잎 + 검은 잎 가지 (홍싸리)",8:"하얀 보름달과 붉은 언덕",9:"노랑·빨강 둥근 국화",10:"붉은 별 모양 단풍잎"};
+function tbl(){show("tb");const c=cid,cc=(x,w=46)=>{const k=CARDS[x];return`<span class="cb">${card(k,w)}<span style="font-size:10px;color:var(--sub);text-align:center;line-height:1.3">${k.m}월 ${pn(k.m)}<br>${k.t=="광"?"광":k.t=="열끗"?"열끗·"+AN[k.m]:DAN[k.m]+" 띠"}</span></span>`};
+const H=(r,n,cs,t)=>`<div class="hr"><div class="cs">${cs.map(x=>cc(x)).join("")}</div><div><h3>${r?`<span class="rk">${r}</span>`:""}${n}</h3><p>${t}</p></div></div>`;
+const mo=Array.from({length:10},(_,i)=>{const m=i+1;return H(0,`${m}월 · ${pn(m)}`,[c(m,0),c(m,1)],`${TM[m]}<br>① ${dt(CARDS[c(m,0)])}<br>② ${dt(CARDS[c(m,1)])}`)}).join("");
+const hs=[[1,"3·8 광땡",[c(3,0),c(8,0)],"3월 광 + 8월 광. 최강 패! 암행어사도 못 잡아요."],[2,"1·8 광땡",[c(1,0),c(8,0)],"1월 광 + 8월 광. 암행어사에게 져요."],[3,"1·3 광땡",[c(1,0),c(3,0)],"1월 광 + 3월 광. 암행어사에게 져요."],["특수","암행어사",[c(4,0),c(7,0)],"4월 열끗(두견새) + 7월 열끗(멧돼지). 3·8광땡 빼고 광땡을 잡아요. 광땡이 없으면 한끗."],[4,"장땡",[c(10,0),c(10,1)],"10월 단풍 두 장. 땡 중 최강."],[5,"9땡 ~ 1땡",[c(9,0),c(9,1)],"같은 월 두 장. 월이 높을수록 강해요 (예: 9월 국화 두 장 = 9땡)."],["특수","땡잡이",[c(7,0),c(3,0)],"7월 열끗(멧돼지) + 3월 광. 장땡을 뺀 땡을 잡아요. 땡이 없으면 망통."],[6,"알리",[c(1,1),c(2,1)],"1·2"],[7,"독사",[c(1,1),c(4,1)],"1·4"],[8,"구삥",[c(1,1),c(9,1)],"1·9"],[9,"장삥",[c(1,1),c(10,1)],"1·10"],[10,"장사",[c(4,1),c(10,1)],"4·10"],[11,"세륙",[c(4,1),c(6,1)],"4·6"],[12,"갑오(9끗)",[c(4,0),c(5,0)],"4+5=9. 끗 중 최강. 합이 10을 넘으면 일의 자리만 봐요."],[13,"1~8끗",[c(5,0),c(6,1)],"5+6=11 → 1끗. 숫자가 클수록 강해요."],[14,"망통(0끗)",[c(2,0),c(8,1)],"2+8=10 → 0끗. 최약체."],["재경기","멍텅구리구사",[c(4,0),c(9,0)],"4월 열끗 + 9월 열끗. 판을 다시 해요."],["재경기","파토",[c(4,1),c(9,1)],"4월 흑싸리 + 9월 국화. 판을 다시 해요."]].map(r=>H(r[0],r[1],r[2],r[3])).join("");
+$("tb").innerHTML=`<b style="font-size:19px">📖 화투 도감 & 족보표</b><div class="tip">외우는 순서<br><b>송학·매조·사쿠라·흑싸리·난초·목단·홍싸리·공산·국화·단풍</b> = 1~10월</div>
+<div class="sec"><h2>🌿 1. 월별 도감 (20장)</h2>${mo}</div>
+<div class="sec"><h2>🏷 2. 패 종류</h2><p><b>광</b> — 1·3·8월에만 있는 가장 귀한 패. 光 표시.</p><p><b>열끗</b> — 새·멧돼지·사슴처럼 동물/사물이 그려진 패.</p><p><b>띠</b> — 그림 가운데로 리본이 걸린 패. 홍단(1·2·3월)·초단(4·5·7월)·청단(6·9·10월).</p></div>
+<div class="sec"><h2>🏆 3. 족보 순위 (강한 순)</h2>${hs}</div>
+<div class="sec"><h2>🧮 4. 끗 계산</h2><p>두 장의 월을 더해서 <b>일의 자리</b>가 끗이에요. 9끗=갑오, 0끗=망통. 같은 끗이면 무승부(재경기).</p></div>
+<button class="main" onclick="home()">홈으로</button>`}
+</script></body></html>
